@@ -1,1 +1,10 @@
-telegram-proxy-worker.js
+# Secrets and local settings
+.env
+.dev.vars
+.wrangler/
+node_modules/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+__pycache__/

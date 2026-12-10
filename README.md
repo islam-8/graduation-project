@@ -1,208 +1,203 @@
 <div align="center">
 
-<img src="assets/logos/hue.jpeg" alt="Horus University Egypt" width="186">
+<img src="assets/logos/hue.jpeg" alt="Horus University Egypt" width="160">
 
 # Advanced System for Drone Detection, Tracking & Neutralization
 
-### Bridging the Granularity Gap between conventional radar and autonomous micro-UAVs
+**An optical-primary, edge-AI counter-UAS architecture, validated in software- and hardware-in-the-loop simulation.**
 
-**Graduation Project 2026 · Faculty of Engineering · Dept. of Communications & Electronics Engineering**
-**Horus University Egypt**
+Graduation Project 2026 · Faculty of Engineering · Horus University Egypt
 
-![mAP@50](https://img.shields.io/badge/mAP50-88.8%25-C8A942)
-![Loop Latency](https://img.shields.io/badge/Loop%20Latency-139ms-2ECC71)
-![NRSC 2026](https://img.shields.io/badge/NRSC%202026-5th%20Place%20Best%20Poster-C8A942)
+[![CI](https://github.com/islam-8/graduation-project/actions/workflows/ci.yml/badge.svg)](https://github.com/islam-8/graduation-project/actions/workflows/ci.yml)
+![Validation mAP@50](https://img.shields.io/badge/validation%20mAP%4050-0.888-C8A942)
+![HIL loop latency](https://img.shields.io/badge/HIL%20loop%20latency-139%20ms-2ECC71)
 [![Published](https://img.shields.io/badge/Published-HUJE%20%C2%B7%20ISSN%203062--4991-071229)](https://huje.journals.ekb.eg/article_508720.html)
-![Status](https://img.shields.io/badge/Status-Phase%20I%20Complete-2ECC71)
+![NRSC 2026](https://img.shields.io/badge/NRSC%202026-5th%20Place%20Best%20Poster-C8A942)
 
-[**Live Site**](https://islam-8.github.io/cuas/) · [**Read the Paper**](https://huje.journals.ekb.eg/article_508720.html) · [**Watch the Demo**](assets/components/Video.mp4) · [**Portfolio**](https://islam-8.github.io/portfolio/)
+[Project site](https://islam-8.github.io/graduation-project/) · [Published review](https://huje.journals.ekb.eg/article_508720.html) · [Monograph (PDF)](Book.pdf) · [Demo video](assets/components/Video.mp4) · [Portfolio](https://islam-8.github.io/portfolio/)
 
 </div>
 
 ---
 
-## Table of Contents
-- [About](#about)
-- [Key Results](#key-results)
-- [System Architecture](#system-architecture)
-- [Hardware](#hardware)
-- [Website Stack](#website-stack)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [Gallery & Field Documentation](#gallery--field-documentation)
-- [Team](#team)
-- [Publications & Recognition](#publications--recognition)
-- [Funding & Institutional Support](#funding--institutional-support)
-- [Roadmap](#roadmap)
-- [Contact](#contact)
-- [License & Regulatory Note](#license--regulatory-note)
+> **Where the project stands.** Phase I (optical detection, tracking and alerting) has been validated in
+> software-in-the-loop (SITL) and hardware-in-the-loop (HIL) **laboratory simulation**. Outdoor field trials
+> have not been carried out yet, so every figure below is a laboratory result, not field performance.
+> This repository contains the project website, the monograph and the published review; the runtime pipeline
+> source is not published here.
+
+## Contents
+
+[About](#about) · [Key results](#key-results) · [Architecture](#system-architecture) · [Hardware](#hardware) · [Scope and limitations](#scope-and-limitations) · [Repository](#repository) · [Getting started](#getting-started) · [Roadmap](#roadmap) · [Team](#team) · [Publications and recognition](#publications-and-recognition) · [Cite](#cite) · [Regulatory note](#regulatory-note) · [Contact](#contact)
 
 ## About
 
-Conventional air-defense radar was engineered for supersonic threats with a radar cross-section (RCS) above 5 m². Today's micro-drones operate at **σ < 0.01 m²** — collapsing detection probability from ~80% down to as low as 12%, and often vanishing into Doppler notch filters while hovering. That mismatch between what radar was built to see and what airspace security now needs to see is the **Granularity Gap**.
+Air-defence radar was designed around large, fast targets. Small commercial drones are the opposite case:
+a radar cross-section (RCS) below 0.01 m², low speed, and the ability to hover, which moves their echo into
+the Doppler notch of moving-target filters. Because the maximum detection range of a given radar scales with
+the fourth root of RCS, going from 5 m² to 0.01 m² (500× smaller) shortens that range to about a fifth.
+The published review calls this mismatch the **granularity gap**.
 
-This project addresses it with an **optical-primary, edge-AI detection pipeline**: a 25× zoom PTZ camera feeds a YOLOv8n INT8 model running entirely on a Raspberry Pi 5, tracked with a Kalman filter and actuated via direct camera-API injection — reaching a simulated detection probability of ~94% (vs. ~12% for radar alone) at a fraction of the cost of conventional C-UAS systems.
+The project answers it with an optical-primary architecture: a PTZ camera feeds an INT8-quantised YOLOv8
+detector on a Raspberry Pi 5, a Kalman filter smooths the track, a proportional controller steers the camera
+through its ISAPI interface, and operators are informed through a local tactical dashboard and a Telegram bot.
+RF spectrum monitoring is planned as the second, complementary layer (Phase II).
 
-The repository backs a full graduation-project website: system overview, architecture deep-dive, the published systematic review, team credits, a media gallery, and an interactive software simulation of the live pipeline.
+## Key results
 
-## Key Results
+| Metric | Value | Basis |
+|---|---|---|
+| Detection accuracy | mAP@50 = **0.888** | Simulated training and validation phase on a custom, augmented micro-drone dataset; plateau reached at epoch 8 |
+| End-to-end loop latency | **139 ms** | HIL profiling under maximum simulated load: 42 ms acquisition + 31 ms INT8 inference + 66 ms EKF and actuation; below the 200 ms stability limit used in the monograph |
+| Alert cool-downs | 5 s / 15 s / 30 s | Design parameters: critical / warning / info (monograph §4.4.2) |
+| Systematic review | 50 studies, 2018–2025 | PRISMA screening 120 → 95 → 60 → 50; published in HUJE, 2026 |
 
-| Metric | Value |
-|---|---|
-| Detection accuracy (mAP@50) | **88.8%** |
-| End-to-end loop latency | **139 ms** (42 ms acquisition + 31 ms inference + 66 ms actuation) |
-| Simulated Pd, Class I UAS, urban, 800 m | **94%** proposed vs. **12%** radar-only |
-| Inference throughput | 30 FPS — YOLOv8n INT8 on Raspberry Pi 5 |
-| Systematic review | 50 PRISMA-compliant studies, 2018–2025 |
-| Field validation | Outdoor trials to 1.2 km, 24/7 operation |
-| Recognition | 5th Place — Best Poster, NRSC 2026 |
-| Competition | Preliminary acceptance, ITC Air Defence & Anti-Drone Track |
-| Funding | Dual award — ASRT Badayty + Ministry of Higher Education ISF |
+## System architecture
 
-## System Architecture
-
-A five-layer cyber-physical pipeline running entirely on a single Raspberry Pi 5:
-
+```mermaid
+flowchart LR
+    A["PTZ camera<br/>RTSP stream"] --> B["Frame buffer<br/>newest frame only"]
+    B --> C["YOLOv8 INT8<br/>detection"]
+    C --> D["Kalman filter<br/>track state"]
+    D --> E["Proportional PTZ control<br/>ISAPI commands"]
+    C --> F["Alert manager<br/>cool-down matrix"]
+    F --> G["Telegram bot"]
+    D --> H["Flask + Socket.IO<br/>tactical dashboard"]
 ```
-📷 Camera → ⚡ GStreamer → 🧠 YOLOv8n INT8 → 📊 Kalman Filter → 🎯 PID / ISAPI → 📲 Telegram
-  RTSP/H.265    Zero-copy DMA     30 FPS · mAP50 0.888    [x, y, vx, vy]      <10ms cmd       Alerts + remote control
-```
 
-| Layer | Responsibility | Key detail | Latency |
-|---|---|---|---|
-| **Acquisition** | GStreamer, RTSP/H.265, DMA buffers | Zero-copy hardware decode via VideoCore VII (`v4l2h265dec`) | 42 ms |
-| **Perception** | YOLOv8n, INT8 post-training quantized | 4× memory reduction; vectorized (NumPy SIMD) target selection | 31 ms |
-| **Estimation** | Discrete Kalman Filter | State `[x, y, vx, vy]`, constant-velocity model, occlusion coasting | — |
-| **Actuation** | Direct ISAPI injection + PID controller | Bypasses ONVIF overhead; always-on `systemd` daemon | 66 ms |
-| **Telemetry** | Telegram Bot API | WebSockets @ 30 Hz, asyncio, 4G LTE, remote ARM/DISARM | ~1.2 s alert delay |
+Design choices described in the monograph (chapter 4):
+
+- **Fresh frames only.** The OpenCV capture buffer is limited to one frame, so inference never works on stale video.
+- **Shared state behind a lock.** Detection, motor control and telemetry threads exchange data through one mutex-protected `SystemState`.
+- **Closed-loop camera control.** A proportional controller maps pixel error to pan/tilt velocity; when a target passes behind the sensor (error > 90°) the head takes the shortest path instead of unwinding.
+- **Alert hygiene.** Severity-based cool-downs keep a drone swarm from flooding the operator channel.
+- **Self-checks and recovery.** Pre-flight configuration validation (camera reachable, GPIO pins not overlapping, model files intact), a thermal watchdog (alert near 90 °C) and a thread watchdog that restarts crashed modules.
+- **Traceability.** Detections, tracks and RF events are logged to CSV, JSONL and SQLite for after-action review.
 
 ## Hardware
 
-| Component | Spec |
+| Component | Role |
 |---|---|
-| **Compute core** | Raspberry Pi 5 — BCM2712 Cortex-A76 @ 2.4 GHz quad-core, 8 GB LPDDR4X, ~$80 COTS |
-| **Optical sensor** | Hikvision DS-2DE4225IW — 25× optical zoom, 1/2.8" DarkFighter CMOS, 0.005 lux min. illumination |
-| **RF analyzer** *(Phase II — hardware mounted, driver in development)* | HTOOL SA-6G — 35 MHz–6.2 GHz, 75 dB dynamic range, 16-bit FFT |
-| **Mechanical** | SolidWorks L-bracket + KINGJOY VT-2100L tripod — 15 kg max payload, 3.48× safety factor |
-| **RF neutralization** *(theoretical, Phase II)* | GaN SSPA directional, 10 W, 2.4/5.8 GHz + GNSS, >20 dB J/S target, up to 1.5 km |
-| **Power** | 12 V DC / PoE+ 802.3at primary, 4S LiPo backup, IP66, TVS 4000 V protection |
+| Raspberry Pi 5 | Edge node: inference, tracking, control, dashboard |
+| Hikvision DS-2DE4225IW PTZ dome camera | Optical sensor: 25× zoom, low-light capable; commanded through ISAPI |
+| HTOOL SA-6G spectrum analyser and omni antenna | RF monitoring (Phase II; correlation with optical tracks is not validated yet) |
+| L-bracket (SolidWorks) on a Kingjoy tripod | Mechanical mount for the optical and RF payload |
+| LiFePO₄ battery | Autonomous power |
+| LCD screen | Local operator interface |
 
-## Website Stack
+RF neutralisation is described in the monograph, is not evaluated in any result above, and is subject to the licensing
+conditions in the [regulatory note](#regulatory-note).
 
-Static HTML5 / CSS3 / vanilla JavaScript — no framework, no build step.
+## Scope and limitations
 
-- **[Swiper](https://swiperjs.com/)** — hero carousel
-- **[AOS](https://michalsnik.github.io/aos/)** — scroll-triggered reveals
-- **[GLightbox](https://biati-digital.github.io/glightbox/)** — gallery lightbox (photos and video)
-- Bilingual **EN / AR** toggle with full RTL layout mirroring
-- Type system: Playfair Display (display), Inter (body), Roboto Mono (data/labels), Noto Kufi Arabic
+- Results come from SITL/HIL laboratory work. Detection range, false-alarm rate and end-to-end latency in the field are still to be measured.
+- A throughput of 30 FPS is a design target of the monograph, not a measured result.
+- The radar-versus-optical comparison on the project site is a conceptual illustration based on the reviewed literature, not measured data.
+- RF correlation (Phase II) has not been validated.
+- The pipeline source code is not part of this repository.
 
-Seven sections: **Overview · Architecture · Research · Team · Gallery · Live Demo · Contact** — the Live Demo page runs a self-contained canvas + dashboard simulation of the detection-to-alert pipeline described above.
-
-## Project Structure
+## Repository
 
 ```
-cuas/
-├── index.html
-├── README.md
-├── Book.pdf                     # Graduation project monograph (full technical documentation)
-├── Manuscript.pdf                # Published HUJE paper
-├── telegram-proxy-worker.js      # Optional Cloudflare Worker — keeps the contact form's bot token server-side
-└── assets/
-    ├── css/main.css
-    ├── js/app.js
-    ├── components/                # Hardware photos, CAD renders, tracking overlay, demo video
-    ├── gallery/
-    │   ├── Project_01/ Project_02/   # Graduation defence photos
-    │   ├── NRSC_26/                  # Conference photos
-    │   └── General/
-    ├── logos/                     # Institutional & funding-body logos
-    └── team/                      # Team headshots
+graduation-project/
+├── index.html            Project website (English / Arabic, RTL layout)
+├── Book.pdf              Graduation monograph
+├── Manuscript.pdf        Published review (HUJE, 2026)
+├── CITATION.cff          Citation metadata
+├── assets/               CSS, JavaScript, photos, logos, CAD renders, demo video
+├── worker/               Cloudflare Worker that relays the contact form (keeps the secret server-side)
+├── tests/                Site checks and Worker tests
+└── .github/              CI workflow and Dependabot configuration
 ```
 
-## Getting Started
+The site is static HTML, CSS and vanilla JavaScript with [Swiper](https://swiperjs.com/), [AOS](https://michalsnik.github.io/aos/)
+and [GLightbox](https://biati-digital.github.io/glightbox/); there is no build step. Its *Live Demo* page is a
+self-contained canvas simulation of the detection-to-alert flow, not live data.
 
-No dependencies, no build step.
+## Getting started
 
 ```bash
-git clone https://github.com/islam-8/cuas.git
-cd cuas
-python3 -m http.server 8080
-# open http://localhost:8080
+git clone https://github.com/islam-8/graduation-project.git
+cd graduation-project
+python3 -m http.server 8080      # then open http://localhost:8080
 ```
 
-> Opening `index.html` directly via `file://` mostly works, but the PDF viewer, gallery lightbox, and contact form behave more reliably served over HTTP.
+Run the checks (the same ones CI runs):
 
-**Contact form:** it posts to a serverless proxy rather than calling Telegram directly, so the bot token never ships in client-side code. Deploy `telegram-proxy-worker.js` (a ready-to-paste Cloudflare Worker, free tier) following the setup steps in its header comment, then point `submitForm()` in `assets/js/app.js` at your deployed endpoint.
+```bash
+python3 tests/check_site.py      # broken local references and committed secrets
+node --check assets/js/app.js    # script syntax
+node --test tests/*.test.mjs     # contact-form Worker
+```
 
-## Gallery & Field Documentation
-
-<p align="center">
-  <img src="assets/gallery/Project_01/Project_01.jpeg" width="32%" alt="Team Horus — Graduation Project Defense Session 1">
-  <img src="assets/gallery/Project_02/Project_01.jpeg" width="32%" alt="Team Horus — Graduation Project Defense Session 2">
-  <img src="assets/gallery/NRSC_26/NRSC_01.jpeg" width="32%" alt="NRSC 2026 — 5th Place Best Poster Presentation">
-</p>
-
-## Team
-
-**Supervisory Committee**
-
-| Name | Role |
-|---|---|
-| Prof. Dr. Amr Hussein Hussein Abdullah | Principal Supervisor · Vice Dean, Community Affairs |
-| Assoc. Prof. Dr. Mervat Mohamed Hassan Elseddek | Co-Supervisor · IEEE Senior Member |
-| Assis. Dr. Rania Hamdy El-Abd | Co-Supervisor |
-
-**Engineering Team — Class of 2026**
-
-| Name | Role |
-|---|---|
-| [Islam Emad Ahmed Ismail](https://islam-8.github.io/portfolio/) ★ | Lead Researcher & Corresponding Author |
-| Abdelaziz Eltohami Mohamed | Hardware Engineer |
-| Rafeek Marzouk El-Fauomy | RF & Signal Processing |
-| Rawan Mohammed Elbialy | Data Collection & Validation |
-| Sagy Shawky Abo El-Naga | Control Systems & Testing |
-| Islam Hesham Hamed | Software & System Integration |
-
-Full CRediT contribution matrix is on the [Team page](https://islam-8.github.io/cuas/#team) of the live site.
-
-## Publications & Recognition
-
-- 📄 **["Bridging the Granularity Gap: A Systematic Review of Multi-Spectral C-UAS Architectures"](https://huje.journals.ekb.eg/article_508720.html)** — *Horus University Journal of Engineering*, ISSN 3062-4991, EKB Portal (2026)
-- 🏆 **5th Place, Best Poster Award** — National Radio Science Conference (NRSC) 2026
-- 🛡️ **Preliminary acceptance** — ITC Egypt Air Defence & Anti-Drone Competition 2026
-
-## Funding & Institutional Support
-
-| Body | Programme |
-|---|---|
-| Academy of Scientific Research & Technology (ASRT) | Badayty (بدايتي) innovation initiative |
-| Ministry of Higher Education | Innovators Support Fund (ISF) |
-| Horus University Egypt — Research Office | Labs, publication support, conference funding |
+**Contact form.** No credentials are stored in the site. With `CONTACT_ENDPOINT` empty (the default) the form opens the
+visitor's mail client with a pre-filled message. To receive messages in Telegram instead, deploy the Worker in
+[`worker/`](worker/README.md) and set `CONTACT_ENDPOINT` in `assets/js/app.js`.
 
 ## Roadmap
 
-- [x] Phase I — optical detection, tracking, and alerting (software-validated, field-tested to 1.2 km)
-- [ ] Phase II — RF spectrum correlation (HTOOL SA-6G driver integration)
-- [ ] Phase II — RF neutralization module (pending NTRA authorization)
-- [ ] Cyber-Physical UTM network integration, as proposed in the published review
+- [x] Phase I: optical detection, tracking, alerting, dashboard and watchdogs, validated in SITL/HIL
+- [x] Systematic review published (HUJE, 2026)
+- [ ] Outdoor field trials with the required permits: detection range, false-alarm rate, latency in the field
+- [ ] Publish the reference pipeline with its tests
+- [ ] Phase II: RF spectrum correlation (SA-6G driver integration, RF-cued camera slewing)
+- [ ] RF mitigation study, only inside a licensed and controlled environment
+- [ ] Cyber-physical UTM integration, as proposed in the published review
+
+## Team
+
+**Supervisory committee**
+
+| Name | Role |
+|---|---|
+| Prof. Dr. Amr Hussein Hussein Abdullah | Principal supervisor · Vice Dean, Community Affairs |
+| Assoc. Prof. Dr. Mervat Mohamed Hassan Elseddek | Co-supervisor · IEEE Senior Member |
+| Assis. Dr. Rania Hamdy El-Abd | Co-supervisor |
+
+**Engineering team, class of 2026**
+
+| Name | Role |
+|---|---|
+| [Islam Emad Ahmed Ismail](https://islam-8.github.io/portfolio/) | Corresponding author of the published review |
+| Abdelaziz Eltohami Mohamed | Hardware engineering |
+| Rafeek Marzouk El-Fauomy | RF and signal processing |
+| Rawan Mohammed Elbialy | Data collection and validation |
+| Sagy Shawky Abo El-Naga | Control systems and testing |
+| Islam Hesham Hamed | Software and system integration |
+
+Contribution details are on the [Team page](https://islam-8.github.io/graduation-project/#team) of the project site.
+
+## Publications and recognition
+
+- **Published review:** [*Bridging the Granularity Gap: A Systematic Review of Multi-Spectral C-UAS Architectures*](https://huje.journals.ekb.eg/article_508720.html), Horus University Journal of Engineering (HUJE), ISSN 3062-4991, 2026.
+- **Conference poster:** 5th place, Best Poster, 43rd National Radio Science Conference (NRSC 2026), on advanced C-UAS architectures and RF spectrum detection frameworks.
+- **Conference participation:** 6th International Conference on Communications (ITC-Egypt 2026), 27–30 July 2026, New Administrative Capital.
+- **Support:** Academy of Scientific Research and Technology (ASRT) Bedayti programme; Ministry of Higher Education Innovators Support Fund (ISF); Horus University Egypt.
+
+## Cite
+
+GitHub's **Cite this repository** button reads [`CITATION.cff`](CITATION.cff). The preferred citation is the published review.
+
+## Regulatory note
+
+Radiating a jamming signal requires authorisation from the competent authorities. Under Egypt's Telecommunications Regulation Law No. 10 of 2003,
+using a frequency or radio equipment needs a National Telecommunication Regulatory Authority (NTRA) licence (articles 51 and 52),
+and deliberately interfering with radio waves assigned to others is an offence (article 78). Flying UAS during trials also
+requires the permits provided for in Law No. 216 of 2017. Nothing in this repository is legal advice.
+
+## License
+
+This is a team project carried out under a university programme, so no open-source licence is attached and all rights are
+reserved. Please get in touch before reusing the material.
+
+The published paper discloses that generative-AI tools were used only for language proofreading and template formatting,
+and not to produce its analytical findings.
 
 ## Contact
 
-**Islam Emad Ahmed Ismail** — Lead Researcher
-📧 eesllm@icloud.com · 🌐 [Portfolio](https://islam-8.github.io/portfolio/) · [GitHub](https://github.com/islam-8) · [ORCID](https://orcid.org/0009-0002-2829-4912)
+**Islam Emad Ahmed Ismail** · eesllm@icloud.com · [Portfolio](https://islam-8.github.io/portfolio/) · [GitHub](https://github.com/islam-8) · [ORCID](https://orcid.org/0009-0002-2829-4912)
 
-**Faculty of Engineering, Horus University Egypt**
-📍 International Coastal Road, New Damietta, Damietta Governorate, Egypt
-🌐 [eng.horus.edu.eg](https://eng.horus.edu.eg) · 📧 Admin@horus.edu.eg
-
-## License & Regulatory Note
-
-This repository contains academic research and prototype software produced for a university graduation project. Unless noted otherwise, content is shared for educational and research reference — please contact the team before commercial reuse.
-
-The RF neutralization module described here is **theoretical only** and requires NTRA authorization under **Egyptian Law No. 214 of 2017** before any operational deployment.
-
-Generative AI tools were used strictly for linguistic proofreading and formatting; all scientific content, system design, methodology, and results represent the original work of the listed authors and supervisory committee.
+**Faculty of Engineering, Horus University Egypt** · International Coastal Road, New Damietta, Damietta Governorate, Egypt · [eng.horus.edu.eg](https://eng.horus.edu.eg)
 
 <div align="center">
 

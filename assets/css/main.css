@@ -641,8 +641,8 @@ nav {
 }
 .pnode:hover { background:rgba(200,169,66,.07); border-color:rgba(200,169,66,.5); }
 .pnode-ico   { font-size:1.3rem; display:block; margin-bottom:.2rem; }
-.pnode-name  { font-family:var(--f-mono); font-size:.56rem; color:var(--gold); font-weight:600; }
-.pnode-sub   { font-family:var(--f-mono); font-size:.48rem; color:rgba(255,255,255,.3); margin-top:.1rem; }
+.pnode-name  { font-family:var(--f-mono); font-size:.56rem; color:var(--gold); font-weight:600; display:block; }
+.pnode-sub   { font-family:var(--f-mono); font-size:.48rem; color:rgba(255,255,255,.3); margin-top:.1rem; display:block; }
 .parr { color:var(--gold); font-size:.85rem; opacity:.45; flex-shrink:0; }
 .parr::after { content:"→"; }
 .lat-strip { display:flex; justify-content:center; gap:.65rem; margin-top:1.3rem; flex-wrap:wrap; align-items:center; }
