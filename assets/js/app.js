@@ -438,11 +438,11 @@ const simMsgs = {
   intrusion: [
     { t:'a', m:'🚨 AIRSPACE BREACH DETECTED\n\nClass I UAS signature — Sector NE-4\nFreq: 2.4 GHz control link detected\nBearing: 047° · Initiating slew-to-cue…' },
     { t:'l', m:'🎯 VISUAL ACQUISITION\n\nYOLOv8n: DRONE class detected\nConf: 0.93 · BBox: [521,192,89,74]px\nKalman filter initialised · PTZ slewing…' },
-    { t:'a', m:'🔴 TARGET LOCKED\n\nKalman state: [312,184,+2.1,-0.8]\nBBox stable · PID engaged\nAwaiting operator: ENGAGE or MONITOR?' },
+    { t:'a', m:'🔴 TARGET LOCKED\n\nKalman state: [312,184,+2.1,-0.8]\nBBox stable · PTZ tracking engaged\nAwaiting operator confirmation.' },
   ],
-  lock:   [{ t:'l', m:'🎯 PRECISION LOCK CONFIRMED\n\nCentroid: [356, 221]px · Size: 88×72px\nVelocity: [+2.3, -0.8] px/s\nTracking stable · Kalman RMSE: ~12px' }],
+  lock:   [{ t:'l', m:'🎯 PRECISION LOCK CONFIRMED\n\nCentroid: [356, 221]px · Size: 88×72px\nVelocity: [+2.3, -0.8] px/s\nTracking stable' }],
   clear:  [{ t:'i', m:'✅ AREA CLEAR\n\nNo UAS class detected in frame.\nAll pipeline stages nominal.\nResuming autonomous patrol sweep…' }],
-  status: [{ t:'i', m:'📊 PIPELINE STATUS\n\nGStreamer: ✓ RTSP active\nYOLOv8n INT8: ✓ loaded\nKalman Filter: ✓ initialized\nISAPI/PID: ✓ standby\nTelegram Bot: ✓ connected (4G)\nAll layers nominal.' }],
+  status: [{ t:'i', m:'📊 PIPELINE STATUS\n\nRTSP stream: ✓ active\nYOLOv8n INT8: ✓ loaded\nKalman Filter: ✓ initialized\nISAPI/PTZ: ✓ standby\nTelegram Bot: ✓ connected\nAll layers nominal.' }],
 };
 
 const dashData = {
@@ -579,46 +579,75 @@ document.addEventListener('keydown', e => {
 
 /* ═══════════════════════════════════════════════════════════════
    16. CONTACT FORM
+
+   No credentials live in this file. When CONTACT_ENDPOINT points to
+   the serverless proxy in worker/ (which holds the Telegram secrets
+   server-side), messages are posted there. Otherwise the visitor's
+   mail client opens with a pre-filled draft.
 ═══════════════════════════════════════════════════════════════ */
+const CONTACT_ENDPOINT = '';                    // e.g. 'https://cuas-contact.<account>.workers.dev'
+const CONTACT_EMAIL    = 'eesllm@icloud.com';
+
+function showFormToast(message) {
+  const toast = document.getElementById('form-toast');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 6000);
+}
+
+function buildMailtoLink({ name, org, email, subject, message }) {
+  const body = [
+    `Name: ${name}`,
+    `Institution: ${org || 'N/A'}`,
+    `Reply-to: ${email}`,
+    '',
+    message,
+  ].join('\n');
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('[C-UAS] ' + subject)}&body=${encodeURIComponent(body)}`;
+}
+
 async function submitForm(e) {
   e.preventDefault();
-  const name    = document.getElementById('cf-name')?.value.trim();
-  const org     = document.getElementById('cf-org')?.value.trim();
-  const email   = document.getElementById('cf-email')?.value.trim();
-  const subject = document.getElementById('cf-subject')?.value;
-  const message = document.getElementById('cf-msg')?.value.trim();
-  if (!name || !email || !subject || !message) {
+  const data = {
+    name:    document.getElementById('cf-name')?.value.trim() || '',
+    org:     document.getElementById('cf-org')?.value.trim() || '',
+    email:   document.getElementById('cf-email')?.value.trim() || '',
+    subject: document.getElementById('cf-subject')?.value || '',
+    message: document.getElementById('cf-msg')?.value.trim() || '',
+  };
+  if (!data.name || !data.email || !data.subject || !data.message) {
     alert(isArabic ? 'يرجى ملء جميع الحقول المطلوبة.' : 'Please fill in all required fields.');
     return;
   }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+    alert(isArabic ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email address.');
+    return;
+  }
+
+  if (!CONTACT_ENDPOINT) {
+    window.location.href = buildMailtoLink(data);
+    showFormToast(isArabic ? '✉️ تم فتح مسودة في تطبيق البريد. اضغط إرسال لإتمامها.'
+                           : '✉️ A draft has opened in your email app. Press send to complete it.');
+    return;
+  }
+
   const btn  = document.querySelector('.form-submit');
   const orig = btn?.textContent;
   if (btn) { btn.textContent = isArabic ? 'جاري الإرسال...' : 'Sending…'; btn.disabled = true; btn.style.opacity = '.65'; }
-  
-  const BOT_TOKEN = '8755127790:AAEzIi1svbJPiG7fy6Wj9Kx8Og4G0pXL9II';
-  const CHAT_ID   = '5022244123';
-
-  const text =
-    `📩 New Website Enquiry\n\n` +
-    `👤 Name: ${name}\n` +
-    `🏢 Institution: ${org || 'N/A'}\n` +
-    `📧 Email: ${email}\n` +
-    `📌 Subject: ${subject}\n\n` +
-    `💬 Message:\n${message}`;
-
   try {
-    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+    const res = await fetch(CONTACT_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: CHAT_ID, text }),
+      body: JSON.stringify(data),
     });
-    if (res.ok) {
-      const toast = document.getElementById('form-toast');
-      if (toast) { toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 5000); }
-      document.getElementById('contactForm')?.reset();
-    } else throw new Error('API error');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    showFormToast(isArabic ? '✅ تم إرسال الرسالة. سنرد خلال ٣–٥ أيام عمل.'
+                           : '✅ Message sent. We will respond within 3–5 working days.');
+    document.getElementById('contactForm')?.reset();
   } catch {
-    alert(isArabic ? 'حدث خطأ، يرجى المحاولة مرة أخرى.' : 'Error sending. Please try again.');
+    alert(isArabic ? 'تعذر الإرسال. يمكنك مراسلتنا على ' + CONTACT_EMAIL
+                   : 'Could not send. You can email us at ' + CONTACT_EMAIL);
   } finally {
     if (btn) { btn.textContent = orig; btn.disabled = false; btn.style.opacity = '1'; }
   }

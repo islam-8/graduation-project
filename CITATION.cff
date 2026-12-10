@@ -1,0 +1,64 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the published review."
+title: "Advanced System for Drone Detection, Tracking, and Neutralization"
+abstract: >-
+  Graduation project of the Faculty of Engineering, Horus University Egypt (2026):
+  an optical-primary, edge-AI counter-UAS architecture validated in software- and
+  hardware-in-the-loop simulation, with the project website, monograph and the
+  published systematic review.
+repository-code: "https://github.com/islam-8/graduation-project"
+url: "https://islam-8.github.io/graduation-project/"
+authors:
+  - family-names: Abdallah
+    given-names: Amr Hussein
+  - family-names: Ismail
+    given-names: Islam Emad
+    orcid: "https://orcid.org/0009-0002-2829-4912"
+    email: eesllm@icloud.com
+  - family-names: Elbialy
+    given-names: Rawan Mohammed
+  - family-names: Abo El-Naga
+    given-names: Sagy Shawky
+  - family-names: Mohamed
+    given-names: Abdelaziz Eltohami
+  - family-names: El-Fauomy
+    given-names: Rafeek Marzouk
+  - family-names: Hamed
+    given-names: Islam Hesham
+  - family-names: Elabd
+    given-names: Rania Hamdy
+  - family-names: El-Seddek
+    given-names: Mervat
+keywords:
+  - counter-UAS
+  - drone detection
+  - edge AI
+  - YOLOv8
+  - Kalman filter
+preferred-citation:
+  type: article
+  title: "Bridging the Granularity Gap: A Systematic Review of Multi-Spectral C-UAS Architectures"
+  journal: "Horus University Journal of Engineering"
+  issn: "3062-4991"
+  year: 2026
+  url: "https://huje.journals.ekb.eg/article_508720.html"
+  authors:
+    - family-names: Abdallah
+      given-names: Amr Hussein
+    - family-names: Ismail
+      given-names: Islam Emad
+      orcid: "https://orcid.org/0009-0002-2829-4912"
+    - family-names: Elbialy
+      given-names: Rawan Mohammed
+    - family-names: Abo El-Naga
+      given-names: Sagy Shawky
+    - family-names: Mohamed
+      given-names: Abdelaziz Eltohami
+    - family-names: El-Fauomy
+      given-names: Rafeek Marzouk
+    - family-names: Hamed
+      given-names: Islam Hesham
+    - family-names: Elabd
+      given-names: Rania Hamdy
+    - family-names: El-Seddek
+      given-names: Mervat

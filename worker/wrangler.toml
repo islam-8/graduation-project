@@ -1,0 +1,6 @@
+name = "cuas-contact"
+main = "telegram-proxy-worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://islam-8.github.io"
